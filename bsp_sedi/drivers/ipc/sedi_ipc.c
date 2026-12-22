@@ -284,11 +284,23 @@ int32_t sedi_ipc_write_dbl(IN sedi_ipc_t ipc_device, IN uint32_t doorbell)
 #endif
 	} else {
 		/* IPC to HOST */
-		PM_VNN_DRIVER_REQ(write_vnn);
-		regs->ish2agent_doorbell_agent = doorbell;
 		if (SEDI_PREG_RBFV_IS_SET(IPC, ISH2AGENT_DOORBELL_AGENT, BUSY, 0,
 					(uint32_t *)&doorbell)) {
-			PM_VNN_DRIVER_DEREQ(write_vnn);
+			unsigned int key = sedi_core_irq_lock();
+
+			regs->ish2agent_doorbell_agent = doorbell;
+			if (SEDI_PREG_RBFV_IS_SET(IPC, ISH_IPC_BUSY_CLEAR_AGENT,
+						ISH2AGENT_BUSY_CLEAR, 1,
+						&regs->ish_ipc_busy_clear_agent)) {
+				SEDI_PREG_RBFV_SET(IPC, ISH_IPC_BUSY_CLEAR_AGENT,
+						ISH2AGENT_BUSY_CLEAR, 1,
+						&regs->ish_ipc_busy_clear_agent);
+			}
+			PM_VNN_DRIVER_RESET(write_vnn);
+			sedi_core_irq_unlock(key);
+		} else {
+			PM_VNN_DRIVER_REQ(write_vnn);
+			regs->ish2agent_doorbell_agent = doorbell;
 		}
 	}
 

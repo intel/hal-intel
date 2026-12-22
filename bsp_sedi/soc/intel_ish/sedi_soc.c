@@ -11,6 +11,8 @@
 
 /* counter for vnn_req/vnn_dereq per vnn_id */
 static uint8_t vnn_req_counter[VNN_ID_TOP];
+/* counter for hardware/software PMU_VNN_REQ desync detection */
+static uint32_t vnn_mismatch_count;
 
 void __attribute__((weak)) sedi_log(int level, const char *fmt, ...)
 {
@@ -72,32 +74,63 @@ bool PM_VNN_IS_ACTIVE(uint32_t *req_val)
 void PM_VNN_DRIVER_REQ(vnn_id_t vnn_id)
 {
 	unsigned int key = sedi_core_irq_lock();
+	uint32_t req = SEDI_REG_GET(PMU, VNN_REQ);
+	bool hw_set = (req & BIT(vnn_id)) != 0U;
+	uint8_t prev_cnt = vnn_req_counter[vnn_id];
+	bool mismatch = (prev_cnt == 0U) ? hw_set : !hw_set;
+	uint32_t mismatch_total = 0;
 
-	if (!vnn_req_counter[vnn_id])
+	if (mismatch) {
+		mismatch_total = ++vnn_mismatch_count;
+	}
+	if (!hw_set) {
 		SEDI_REG_SET(PMU, VNN_REQ, BIT(vnn_id));
+	}
 	++vnn_req_counter[vnn_id];
 
 	sedi_core_irq_unlock(key);
 
 	SEDI_POLL_UNTIL(SEDI_REG_RBFV_IS_SET(PMU, VNN_REQ_ACK, VNN_REQ_ACK_STATUS, 1), 1000);
+
+	if (mismatch) {
+		SEDI_LOG_WRN("VNN REQ mismatch: id=%u cnt=%u req=0x%08x total=%u\n",
+			     (unsigned int)vnn_id, (unsigned int)prev_cnt,
+			     (unsigned int)req, (unsigned int)mismatch_total);
+	}
 }
 
 void PM_VNN_DRIVER_DEREQ(vnn_id_t vnn_id)
 {
 	unsigned int key = sedi_core_irq_lock();
+	uint32_t req = SEDI_REG_GET(PMU, VNN_REQ);
+	bool hw_set = (req & BIT(vnn_id)) != 0U;
+	uint8_t prev_cnt = vnn_req_counter[vnn_id];
+	bool mismatch = (prev_cnt == 0U) ? hw_set : !hw_set;
+	uint32_t mismatch_total = 0;
 
-	if (vnn_req_counter[vnn_id] == 0) {
+	if (mismatch) {
+		mismatch_total = ++vnn_mismatch_count;
+	}
+	if (prev_cnt == 0U) {
 		goto out;
 	}
 	vnn_req_counter[vnn_id]--;
-	if (vnn_req_counter[vnn_id] != 0) {
+	if (vnn_req_counter[vnn_id] != 0U) {
 		goto out;
 	}
 
-	SEDI_REG_SET(PMU, VNN_REQ, BIT(vnn_id));
+	if (hw_set) {
+		SEDI_REG_SET(PMU, VNN_REQ, BIT(vnn_id));
+	}
 	SEDI_REG_SET(PMU, VNN_REQ_ACK, SEDI_REG_GET(PMU, VNN_REQ_ACK));
 out:
 	sedi_core_irq_unlock(key);
+
+	if (mismatch) {
+		SEDI_LOG_WRN("VNN DEREQ mismatch: id=%u cnt=%u req=0x%08x total=%u\n",
+			     (unsigned int)vnn_id, (unsigned int)prev_cnt,
+			     (unsigned int)req, (unsigned int)mismatch_total);
+	}
 }
 
 void PM_VNN_ALL_RESET(void)
@@ -119,6 +152,7 @@ void PM_VNN_DRIVER_RESET(vnn_id_t vnn_id)
 	unsigned int key = sedi_core_irq_lock();
 
 	SEDI_REG_SET(PMU, VNN_REQ, SEDI_REG_GET(PMU, VNN_REQ) & BIT(vnn_id));
+	SEDI_REG_SET(PMU, VNN_REQ_ACK, SEDI_REG_GET(PMU, VNN_REQ_ACK));
 	vnn_req_counter[vnn_id] = 0;
 
 	sedi_core_irq_unlock(key);
