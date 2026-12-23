@@ -496,7 +496,6 @@ static void enter_d0i3(void)
 
 static void pre_setting_d0ix(void)
 {
-	write32(PMU_VNN_REQ, read32(PMU_VNN_REQ));
 	uart_to_idle();
 }
 
