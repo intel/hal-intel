@@ -41,7 +41,7 @@ typedef struct sedi_hpet_capabilities {
 } sedi_hpet_capabilities_t;
 
 /*!
- * \defgroup hpet_function_calls HEPT Driver Function Calls
+ * \defgroup hpet_function_calls HPET Driver Function Calls
  * \ingroup sedi_driver_hpet
  * \{
  */
@@ -102,14 +102,14 @@ int32_t sedi_hpet_set_power(IN sedi_power_state_t state);
 /*!
  * \brief Set the timer's comparator. This means when to trigger an interrupt.
  * \param[in] timer_id: Timer ID to set.
- * \param[in] value: The value need to set.
+ * \param[in] value: The value to set.
  * \return  \ref return_status
  */
 int sedi_hpet_set_comparator(IN sedi_hpet_t timer_id, IN uint64_t value);
 
 /*!
  * \brief Set the timer's main counter to the new value.
- * \param[in] value: The value need to set.
+ * \param[in] value: The value to set.
  */
 void sedi_hpet_set_main_counter(uint64_t value);
 
@@ -129,7 +129,7 @@ void sedi_hpet_enable_interrupt(IN sedi_hpet_t timer_id);
 
 /*!
  * \brief Disable the timer's interrupt.
- * \param[in] timer_id: Timer ID to enable interrupt.
+ * \param[in] timer_id: Timer ID to disable interrupt.
  */
 void sedi_hpet_disable_interrupt(IN sedi_hpet_t timer_id);
 
