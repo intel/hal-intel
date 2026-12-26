@@ -43,7 +43,7 @@ static inline uint32_t interrupt_lock(void)
 
 static inline void interrupt_unlock(uint32_t eflags)
 {
-	__asm__ volatile("pushl  %0;" /* restore elfag values */
+	__asm__ volatile("pushl  %0;" /* restore eflag values */
 			 "popfl;"
 			 :
 			 : "r"(eflags));
@@ -87,7 +87,7 @@ int ish_dma_copy(uint32_t chan, uint32_t dst, uint32_t src, uint32_t length,
 		continue;
 
 	/*
-	 * shut off interrupts to assure no simultanious
+	 * shut off interrupts to assure no simultaneous
 	 * access to DMA registers
 	 */
 	eflags = interrupt_lock();
