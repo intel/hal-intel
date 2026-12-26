@@ -107,16 +107,16 @@ struct tss_entry {
 
 #endif
 
-/* code segment flag,  E/R, Present = 1, DPL = 0, Acesssed = 1 */
+/* code segment flag,  E/R, Present = 1, DPL = 0, Accessed = 1 */
 #define GDT_DESC_CODE_FLAGS	(0x9B)
 
-/* data segment flag,  R/W, Present = 1, DPL = 0, Acesssed = 1 */
+/* data segment flag,  R/W, Present = 1, DPL = 0, Accessed = 1 */
 #define GDT_DESC_DATA_FLAGS	(0x93)
 
 /* TSS segment limit size */
 #define GDT_DESC_TSS_LIMIT	(0x67)
 
-/* TSS segment flag, Present = 1, DPL = 0, Acesssed = 1 */
+/* TSS segment flag, Present = 1, DPL = 0, Accessed = 1 */
 #define GDT_DESC_TSS_FLAGS	(0x89)
 
 /* LDT segment flag, Present = 1, DPL = 0 */

@@ -60,7 +60,7 @@
 		if (__dstats_cnt_##_name == 0) {                                                   \
 			break;                                                                     \
 		}                                                                                  \
-		_log_func("DSTATS " #_name "(cnt, (aveg, max, min)): "                             \
+		_log_func("DSTATS " #_name "(cnt, (avg, max, min)): "                             \
 			  "(%u, (%u, %u, %u)%s)\n",                                                \
 			  __dstats_cnt_##_name,                                                    \
 			  (uint32_t)(__dstats_sum_##_name / __dstats_cnt_##_name),                 \

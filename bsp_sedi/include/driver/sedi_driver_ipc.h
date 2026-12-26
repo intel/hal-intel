@@ -133,7 +133,7 @@ int32_t sedi_ipc_get_capabilities(IN sedi_ipc_t ipc_device,
 /*
  * write CSR message to peer.
  * param[in] ipc_device: ipc device id
- * param[in] csr: the csr content to sent
+ * param[in] csr: the csr content to send
  * return return status
  */
 int32_t sedi_ipc_write_csr(IN sedi_ipc_t ipc_device, IN uint32_t csr);
@@ -203,7 +203,7 @@ int32_t sedi_ipc_read_msg(IN sedi_ipc_t ipc_device, OUT uint8_t *msg,
 /*
  * Read IPC doorbell register
  * param[in] ipc_device: ipc device id
- * param[out] doorbel: point to the value of doorbell
+ * param[out] doorbell: point to the value of doorbell
  * return  return_status
  */
 int32_t sedi_ipc_read_dbl(IN sedi_ipc_t ipc_device, OUT uint32_t *doorbell);
