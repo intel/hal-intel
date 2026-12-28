@@ -9,6 +9,7 @@
 #include "aon/include/ish_dma.h"
 #include "sedi_driver_core.h"
 #include "sedi_driver_uart.h"
+#include "sedi_soc_funcs.h"
 #include <sedi_driver_rtc.h>
 
 /* defined in link script: soc/x86/intel_ish/scripts/ish_linker.ld */
@@ -496,7 +497,7 @@ static void enter_d0i3(void)
 
 static void pre_setting_d0ix(void)
 {
-	write32(PMU_VNN_REQ, read32(PMU_VNN_REQ));
+	PM_VNN_ALL_RESET();
 	uart_to_idle();
 }
 
